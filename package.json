@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "fixture:fetch": "tsx scripts/fetch-fixture.ts",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "test": "vitest"
   },
   "keywords": [],
   "author": "",
@@ -14,7 +15,7 @@
     "@types/node": "^26.6.6",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "zod": "^4.6.7"
