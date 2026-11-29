@@ -67,7 +67,7 @@ describe("HttpClient", () => {
 
     const result = await client.getJson("/issues");
 
-    expect(result).toEqual([{ id: 1 }]);
+    expect(result).toEqual({ id: 1 });
     expect(sleepCalls).toEqual([5_000]);
   });
 
@@ -91,9 +91,9 @@ describe("HttpClient", () => {
       sleepFn,
     });
 
-    const result = await client.getJson("/issues");
-
-    expect(result).rejects.toBeInstanceOf(TransientNetworkError);
+    await expect(client.getJson("/issues")).rejects.toBeInstanceOf(
+      TransientNetworkError,
+    );
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
@@ -103,11 +103,11 @@ describe("HttpClient", () => {
       sleepCalls.push(ms);
     });
 
-    const fetchMock = vi.fn<typeof fetch>().mockResolvedValueOnce(
-      new Response("Rate Limited", {
-        status: 429,
-      }),
-    );
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockImplementation(
+        async () => new Response("Rate limited", { status: 429 }),
+      );
 
     const client = new HttpClient({
       baseUrl: "https://api.github.com",
@@ -117,9 +117,9 @@ describe("HttpClient", () => {
       sleepFn,
     });
 
-    const result = await client.getJson("/issues");
-
-    expect(result).rejects.toBeInstanceOf(RateLimitError);
+    await expect(client.getJson("/issues")).rejects.toBeInstanceOf(
+      RateLimitError,
+    );
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
@@ -142,9 +142,9 @@ describe("HttpClient", () => {
       sleepFn,
     });
 
-    const result = await client.getJson("/missing");
-
-    expect(result).rejects.toBeInstanceOf(NonRetryableHttpError);
-    expect(fetchMock).not.toHaveBeenCalled();
+    await expect(client.getJson("/missing")).rejects.toBeInstanceOf(
+      NonRetryableHttpError,
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
